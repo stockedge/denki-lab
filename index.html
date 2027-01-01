@@ -1,8 +1,8 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>電気の実験帳｜電工二種・電験三種</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:850px;padding:16px;background:#f3f6f6;color:#132f43;font:16px/1.8 system-ui,sans-serif}header,article,details{background:white;padding:clamp(16px,4vw,32px);border-radius:18px;margin:12px 0;border:1px solid #d8e2e5}header{background:#103148;color:white;border:none}h1,h2,h3{line-height:1.45;margin:10px 0}h1{font-size:clamp(26px,5vw,38px)}h2{font-size:23px}small,b,a,summary{color:#006962;font-weight:700}header small{color:#95efdc;letter-spacing:2px}button,input,select{border:1px solid #bdcecf;border-radius:10px;padding:11px;font:inherit;color:inherit;background:white;max-width:100%;margin:4px 2px}button,summary,select{cursor:pointer}button:hover{border-color:#008676;background:#def5f1;color:#103148}button.go{background:#006962;color:white}header button{background:#ffcf67;color:#122d42;border:0;font-weight:700}.line{display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%;text-align:left}.line small{flex-shrink:0}.box,aside{padding:16px;background:#e6f6f2;border-radius:12px;margin:14px 0}aside{background:#fff4d8}progress{width:100%;accent-color:#ffcf67}input[type=number],input[type=text]{width:12em}svg{width:100%;max-height:175px}output{font-weight:bold}label{display:block}footer{font-size:14px;color:#405565}#warn{color:#993d24}p{margin:10px 0}button:disabled{opacity:.65}nav{display:flex;flex-wrap:wrap}form button{min-height:46px}a{overflow-wrap:anywhere}
-.story{border-left:4px solid #eeb746;padding:4px 0 4px 16px;margin:20px 0}.story details{background:#fffaec;padding:14px}.story summary{color:#594413}.story summary:before{content:'考えてみよう　';font-size:.85em}</style>
-<nav><button onclick="home()">⌂ 目次</button><button onclick="lab()">回路実験</button><button onclick="mix()">混合テスト</button><button onclick="sources()">使い方・出典</button><button onclick="downloadStories()">全章の追加原稿 ↓ TXT</button></nav>
+button[aria-pressed=true]{background:#123c55;color:white;box-shadow:inset 0 -4px #ffc052}button[aria-pressed=true]:before{content:"✓ "}#tasks section{border-bottom:1px solid #cee0da;padding:8px 0}details details{padding:10px}hr{border:0;border-top:1px solid #aecfc7}</style>
+<nav><button onclick="home()">⌂ 目次</button><button onclick="lab()">回路実験</button><button onclick="mix()">混合テスト</button><button onclick="sources()">使い方・出典</button><button onclick="pairMenu()">解き比べ 66問</button><button onclick="downloadStories()">追加原稿 ↓ TXT</button></nav>
 <div id="warn"></div><main id="app"></main>
 <footer>電気の実験帳　/　基礎編 1.0　·　通信不要<br>図上の学習専用。実設備への接続・通電は行わないでください。</footer>
 <script>
@@ -11,7 +11,7 @@ const D=[
   "g": "共通",
   "t": "電圧と電流",
   "b": "電圧 V は電荷を動かす電位差、電流 I は毎秒通る電荷量。抵抗 R は流れにくさ。一定温度の抵抗では V＝IR。V を Ω で割れば A が残る。",
-  "a": "水道で例えると、電圧は水を押し出す圧力、電流は毎秒流れる水の量、抵抗は細いホースや詰まった蛇口です。圧力を2倍にすれば流量もほぼ2倍、ホースを細くして抵抗を2倍にすれば流量は半分になります。ただし電気では、水そのものではなく電荷が動く点が違います。乾電池1.5Vと家庭用100Vでは、同じ抵抗でも電流が大きく変わります。",
+  "a": "水道で例えると、電圧は水を押し出す圧力、電流は毎秒流れる水の量、抵抗は細いホースや詰まった蛇口です。水の流れは条件によって変わります。ここで電圧と電流が比例するのは、抵抗値が一定という電気回路の条件によります。ただし電気では、水そのものではなく電荷が動く点が違います。乾電池1.5Vと家庭用100Vでは、同じ抵抗でも電流が大きく変わります。",
   "e": "12 V を 6 Ω に加える。I＝12÷6＝2 A。抵抗を倍にすると電流は半分。",
   "qs": [
    [
@@ -796,7 +796,7 @@ function status(i){let r=S[i];return !r?'未着手':due(i)?'要復習':!r.level?
 function row(i){return '<button class="line" onclick="learn('+i+')"><span>'+String(i+1).padStart(2,'0')+'　'+D[i].t+'</span><small>'+status(i)+'</small></button>'}
 function home(){
 let n=ids.filter(i=>S[i]?.level).length,r=ids.filter(due),first=ids.find(i=>!S[i])
-show('<header><small>DENKI LAB　 /　01</small><h1>電気の実験帳</h1>第二種電気工事士 × 第三種電気主任技術者<p>直近で正解 '+n+' / '+D.length+' 単元　・　復習 '+r.length+' 件</p><progress value="'+n+'" max="'+D.length+'"></progress><p>'+(r.length?'<button onclick="start(shuffle(ids.filter(due)),2)">復習を始める →</button>':'')+(first!=null?'<button onclick="learn('+first+')">次に学ぶ　'+D[first].t+' →</button>':'<button onclick="mix()">混合テストへ</button>')+'</p></header><article><b>最初の15分</b><p>共通の最初の2単元を解き、回路実験で抵抗を倍にしてみましょう。黄色の問いは答えを予想してからタップ。翌日は解説を見ずに再挑戦。</p>電工二種は「共通 → 電工二種」、電験三種は「共通 → 理論 → 電力 → 機械 → 法規」が目安です。</article>'+groups.map(g=>'<article><h2>'+g+'</h2>'+ids.filter(i=>D[i].g==g).map(row).join('')+'</article>').join(''))}
+show('<header><small>DENKI LAB　 /　01</small><h1>電気の実験帳</h1>第二種電気工事士 × 第三種電気主任技術者<p>直近で正解 '+n+' / '+D.length+' 単元　・　復習 '+r.length+' 件</p><progress value="'+n+'" max="'+D.length+'"></progress><p>'+(r.length?'<button onclick="start(shuffle(ids.filter(due)),2)">復習を始める →</button>':'')+(first!=null?'<button onclick="learn('+first+')">次に学ぶ　'+D[first].t+' →</button>':'<button onclick="mix()">混合テストへ</button>')+'</p></header><article><b>最初の15分</b><p>共通の最初の2単元を解き、回路実験で抵抗を倍にしてみましょう。採点後は「この章の解き比べへ」で、条件を変えた2問に挑戦。翌日は解説を見ずに再挑戦。</p>電工二種は「共通 → 電工二種」、電験三種は「共通 → 理論 → 電力 → 機械 → 法規」が目安です。</article>'+groups.map(g=>'<article><h2>'+g+'</h2>'+ids.filter(i=>D[i].g==g).map(row).join('')+'</article>').join(''))}
 const stories=[
  [
   "循環ポンプで水を回す透明な管を想像しよう。ポンプの前後の圧力差が電圧、毎秒通る水量が電流、細い管の通りにくさが抵抗に当たる。",
@@ -1002,7 +1002,7 @@ function story(i){
  return '<section class="story"><b>たとえてみる</b><p>'+analogy+'</p><b>具体例</b><p>'+example+'</p><details><summary>'+question+'</summary><p>'+answer+'</p></details></section>'
 }
 function scriptText(){
- return stories.map(([a,e,q,r],i)=>['第'+(i+1)+'章　'+D[i].t,a,e,q,r].join('\n\n')).join('\n\n────\n\n')
+ return stories.map(([a,e,q,r],i)=>['第'+(i+1)+'章　'+D[i].t,a,e,q,r,...[0,1,2,5,6,11].map(k=>pairs[i][k])].join('\n\n')).join('\n\n────\n\n')
 }
 function downloadStories(){
  const a=document.createElement('a')
@@ -1011,13 +1011,524 @@ function downloadStories(){
  a.click()
  setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
+
+// 章名、AとBの各設問（問い・正答・誤答・誤答への助言）、着眼点、式、解説
+const pairs=[
+ [
+  "電源と抵抗を同時に替える",
+  "6 V、3 Ω の模型で電流は2 A。電源だけ12 V にすると？",
+  "4 A",
+  "2 A",
+  "抵抗も倍にしたときの値だ。",
+  "今度は12 V のまま抵抗を6 Ω にすると？",
+  "2 A",
+  "8 A",
+  "抵抗は分母。大きくすると電流は減る。",
+  "電源が押す強さと流れにくさを分ける。",
+  "I＝V÷R",
+  "12÷3＝4。12÷6＝2。分子と分母が同じ倍率で変われば比は変わらない。"
+ ],
+ [
+  "センサーの電流表示",
+  "3 V、1.5 kΩ の電流を mA で表示すると？",
+  "2 mA",
+  "0.002 mA",
+  "0.002 は A で表した数値。",
+  "同じ電流を μA で表示すると？",
+  "2000 μA",
+  "0.002 μA",
+  "小さい単位で数えるほど数字は大きくなる。",
+  "kΩ と Ω の違いを先に処理する。",
+  "1 A＝1000 mA、1 mA＝1000 μA",
+  "3÷1500＝0.002 A。単位を一段小さくするたびに1000倍して2 mA、2000 μA。"
+ ],
+ [
+  "どの二点を測るか",
+  "高い側から順に2 Ω、4 Ω の直列。低い端を0 V、高い端を18 V としたとき中点の電位は？",
+  "12 V",
+  "6 V",
+  "6 V は上の抵抗で下がる分。",
+  "上下を入れ替える。中点の電位は？",
+  "6 V",
+  "12 V",
+  "全電流は変わらないが、下側の抵抗が変わった。",
+  "0 V の点から中点を見る。",
+  "中点電位＝全電流×下側の抵抗",
+  "18÷6＝3 A。最初は3×4＝12 V、入れ替えると3×2＝6 V。どちらも上下の降下の和は18 V。"
+ ],
+ [
+  "一本の枝を外す",
+  "理想12 V 電源に4 Ω と6 Ω を並列接続。全電流は？",
+  "5 A",
+  "1.2 A",
+  "抵抗を足した計算は直列用。",
+  "6 Ω の枝だけを外した。4 Ω の枝の電流は？",
+  "3 A",
+  "5 A",
+  "総電流を保つ電源ではない。",
+  "電源が保つのは両端の電圧。",
+  "総電流＝枝ごとの V÷R の和",
+  "初めは3＋2＝5 A。6 Ω の枝がなくなっても4 Ω の両端は12 V なので3 A。"
+ ],
+ [
+  "発熱が増えるのはどちらか",
+  "抵抗を2 Ω から4 Ω へ。電流を3 A に保つと発熱電力は？",
+  "36 W",
+  "9 W",
+  "電圧を元の6 V に固定した場合の計算だ。",
+  "同じ変更で、今度は電圧を6 V に保つと？",
+  "9 W",
+  "36 W",
+  "電流が3 A のままという仮定が違う。",
+  "「保つ」と書かれた量に下線を引く。",
+  "電流一定なら I²R、電圧一定なら V²÷R",
+  "最初は18 W。電流一定なら9×4＝36 W。電圧一定なら36÷4＝9 W。抵抗が増えたという情報だけでは判断できない。"
+ ],
+ [
+  "一日の消費量",
+  "600 W の機器を毎日20分使う。一日で？",
+  "0.2 kWh",
+  "0.12 kWh",
+  "20分は0.2時間ではない。",
+  "これを30日続けた合計は？",
+  "6 kWh",
+  "18 kWh",
+  "毎日1時間使う想定になっている。",
+  "時計は60進法。",
+  "電力量＝kW×分÷60×日数",
+  "0.6×20÷60＝0.2。30倍すると6 kWh。別解は総時間600分＝10時間に0.6 kW を掛ける。"
+ ],
+ [
+  "直径か面積か",
+  "元が12 Ω。材質・温度・長さは同じで断面積が3倍なら？",
+  "4 Ω",
+  "約1.33 Ω",
+  "面積をもう一度二乗している。",
+  "元の線から直径だけを3倍にした丸線なら？",
+  "約1.33 Ω",
+  "4 Ω",
+  "直径が3倍なら断面積は9倍。",
+  "問われた倍率が長さか面積かを見る。",
+  "円の面積＝π×直径²÷4、抵抗は面積に反比例",
+  "面積3倍なら12÷3。直径3倍なら12÷9。単位が mm と mm² で違うことも手がかりになる。"
+ ],
+ [
+  "仕様書の「片道」",
+  "電源48 V、電流5 A、片道0.3 Ω の2線式抵抗回路。負荷電圧は？",
+  "45 V",
+  "46.5 V",
+  "帰りの導線が抜けている。",
+  "別の線で「往復0.3 Ω」と書いてあったら？",
+  "46.5 V",
+  "45 V",
+  "往復分をさらに倍にしている。",
+  "電流の通る道を一周なぞる。",
+  "負荷電圧＝電源電圧−電流×往復抵抗",
+  "片道なら48−5×0.6＝45。往復なら48−5×0.3＝46.5。数値の前の二文字が効く。"
+ ],
+ [
+  "計器を入れたら値が変わる",
+  "12 V に6 Ω が一つ。理想電圧計を抵抗と並列に描いた。電源電流は？",
+  "2 A",
+  "4 A",
+  "理想電圧計には電流が流れない。",
+  "仮に計器の内部抵抗が6 Ω しかない模型なら電源電流は？",
+  "4 A",
+  "2 A",
+  "計器自身の枝にも電流が流れる。",
+  "計器も回路の一部と考える。",
+  "電源電流＝抵抗の電流＋計器の電流",
+  "理想では2＋0。仮想の低抵抗計器では2＋2。測定で対象を変えないため電圧計は高抵抗にする。"
+ ],
+ [
+  "二種類の見張り役",
+  "単相2線の模型で行き20 A、帰り20 A。差だけを測ると？",
+  "0 A",
+  "40 A",
+  "向きを考慮せず大きさを足している。",
+  "行き2 A、帰り1.985 A の差の大きさは？",
+  "15 mA",
+  "1.5 mA",
+  "0.015 A をミリに直す倍率を確認。",
+  "往路と復路の大きさを比較する。",
+  "差の絶対値を求め、A から mA へ1000倍",
+  "20−20＝0。2−1.985＝0.015 A。差がゼロでも過負荷の可能性は残る。作動判定には機器の条件が要る。"
+ ],
+ [
+  "作業名から工具を選ぶ",
+  "工具カードの「被覆を取り除く」に対応するのは？",
+  "ストリッパ",
+  "ベンダ",
+  "ベンダは管を曲げる。",
+  "別カードの「接続部を型で押して変形させる」は？",
+  "圧着工具",
+  "ストリッパ",
+  "被覆を除く工程と接続の工程を混同している。",
+  "何に作用するかを探す。",
+  "被覆を除く、管を曲げる、接続部を押す、の三つに分ける。",
+  "最初は被覆、次は接続部が対象。現物では工具名だけでなく対象材料と型の適合も必要。"
+ ],
+ [
+  "二つのスイッチ",
+  "図上で電源から灯までに二つのスイッチが直列。片方だけ閉じると？",
+  "消灯",
+  "点灯",
+  "もう片方で道が切れている。",
+  "二つのスイッチを互いに並列にし、その組と灯を直列にした。片方だけ閉じると？",
+  "点灯",
+  "消灯",
+  "通れる経路が一つ残る。",
+  "閉じるとは電流が通れること。",
+  "直列は両方、並列は少なくとも一つが閉じる条件。",
+  "直列は論理積、並列は論理和。これは理想スイッチの図上問題で、階段の3路回路とは異なる。"
+ ],
+ [
+  "検査で見逃す条件",
+  "二つのスイッチがそれぞれ別の灯を制御。対応だけが逆の誤りを、両方オンの結果だけで特定できる？",
+  "できない",
+  "できる",
+  "正常でも逆でも両灯が点く。",
+  "左だけオンにし、灯の位置まで記録すればその誤りを区別できる？",
+  "できる",
+  "できない",
+  "個数が同じでも位置が違う。",
+  "正常図と入れ替え図の予測を別々に書く。",
+  "正常は左→玄関、逆なら左→廊下と仮定。",
+  "両方オンでは予測が一致。左だけなら予測が分かれる。これで全欠陥を否定できるわけではない。"
+ ],
+ [
+  "矢印を逆に描く",
+  "ある節点に6 A が入り、9 A が出る。未知の枝を流出向きに取った値は？",
+  "−3 A",
+  "3 A",
+  "不足分は入って来るため流出基準では負。",
+  "同じ現象で、未知の枝を流入向きに取り直すと？",
+  "3 A",
+  "−3 A",
+  "向きを変えたら符号も反転する。",
+  "実際の向きと図の矢印を分ける。",
+  "流入合計＝流出合計",
+  "流出なら6＝9＋I。流入なら6＋I＝9。符号が変わっても電流の実体は同じ。"
+ ],
+ [
+  "電源を外した後",
+  "理想容量2 μF を6 V で充電。電圧を保ち容量を4 μF に変えると電荷の大きさは？",
+  "24 μC",
+  "12 μC",
+  "接続された電源からさらに電荷を受け取れる。",
+  "最初の状態から電源を切り離し、漏れのない同じ可変コンデンサを4 μF にしたら電圧は？",
+  "3 V",
+  "6 V",
+  "今度は電圧を保つ電源がない。",
+  "一定なのが電圧か電荷かを見抜く。",
+  "Q＝CV、孤立時は Q が一定",
+  "つないだままなら4×6＝24 μC。孤立時は元の12 μC が保存され、12÷4＝3 V。"
+ ],
+ [
+  "同じピークの波",
+  "最大値10 V の正弦波を1 Ω に加えた平均電力は？",
+  "50 W",
+  "100 W",
+  "ピークをそのまま実効値にしている。",
+  "プラス10 V とマイナス10 V を半周期ずつ繰り返す矩形波なら？",
+  "100 W",
+  "0 W",
+  "電圧の平均と二乗の平均は違う。",
+  "発熱は電圧の符号によらない。",
+  "平均電力＝実効値²÷抵抗",
+  "正弦波は100÷2＝50。矩形波はどちらの半周期でも100 W。波形を指定せずにピークから実効値は決められない。"
+ ],
+ [
+  "逆向きのリアクタンス",
+  "直列で抵抗8 Ω、誘導性6 Ω、容量性6 Ω。インピーダンスの大きさは？",
+  "8 Ω",
+  "20 Ω",
+  "リアクタンス同士は向きが逆。",
+  "容量性の要素だけを取り除いて回路を閉じると？",
+  "10 Ω",
+  "14 Ω",
+  "抵抗とリアクタンスは直交する。",
+  "まず正味のリアクタンスを出す。",
+  "大きさ＝√(R²＋(XL−XC)²)",
+  "初めは差が0。次は√(64＋36)＝10。打ち消しは指定された周波数での話。"
+ ],
+ [
+  "力率改善で減るもの",
+  "単相200 V、入力1.6 kW、力率0.8。電源電流は？",
+  "10 A",
+  "8 A",
+  "力率を1としている。",
+  "入力有効電力と電圧を保って力率を1にする。線路の抵抗損は元の何％？",
+  "64％",
+  "80％",
+  "80％は電流の比。",
+  "電流を求めてから損失の比を考える。",
+  "I＝P÷(V×力率)、線路損は I² に比例",
+  "1600÷160＝10 A。改善後は8 A。0.8の二乗で64％、つまり36％減る。"
+ ],
+ [
+  "相電圧と線間電圧",
+  "平衡星形、相電圧100 V、線電流5 A、力率1。全有効電力は？",
+  "1500 W",
+  "約866 W",
+  "100 V を線間値として扱っている。",
+  "別の平衡星形で線間電圧が100 V、線電流5 A、力率1なら？",
+  "約866 W",
+  "1500 W",
+  "各相に100 V がかかる計算になっている。",
+  "星形では線電流と相電流が等しい。",
+  "相電圧を使うなら3倍、線間電圧を使うなら√3倍。",
+  "前者は3×100×5。後者は√3×100×5。数値と一緒に測定する二点を確認する。"
+ ],
+ [
+  "送電と負荷の違い",
+  "直流で送電端の電力を一定に保ち、送電電圧を3倍にした。線路の抵抗損は？",
+  "1/9倍",
+  "1/3倍",
+  "電流の比のまま止まっている。",
+  "別の問題で、固定抵抗そのものに加える電圧を3倍にした。抵抗の発熱は？",
+  "9倍",
+  "1/9倍",
+  "固定抵抗の消費電力は一定とは限らない。",
+  "線路の電流がどう決まるかに注目。",
+  "一定電力なら I＝P÷V、一定抵抗なら I＝V÷R",
+  "前者は電流が3分の1、後者は3倍。どちらも発熱は電流の二乗に比例。"
+ ],
+ [
+  "落差と流量の相殺",
+  "有効落差が半分になり、流量が倍。総合効率が一定なら出力は？",
+  "同じ",
+  "半分",
+  "流量の増加が入っていない。",
+  "その状態で総合効率が80％から60％になった。元の出力に対して？",
+  "75％",
+  "80％",
+  "20ポイント減と20％減を混同している。",
+  "三つの量をそれぞれ倍率にする。",
+  "出力比＝流量比×落差比×効率比",
+  "2×0.5＝1。さらに0.6÷0.8＝0.75を掛ける。元が400 kW なら300 kW。"
+ ],
+ [
+  "出力に上限がある蓄電池",
+  "出力側で利用可能な量が8 kWh、最大出力3 kW。2 kW 一定の負荷なら？",
+  "4時間",
+  "約2.67時間",
+  "上限の3 kW を常時消費するわけではない。",
+  "同じ装置単独で4 kW 一定の負荷を賄うと？",
+  "出力不足",
+  "2時間",
+  "電力量を割る前に最大出力を確認。",
+  "kW と kWh を別の欄に書く。",
+  "負荷が上限以内なら、時間＝利用可能量÷負荷。",
+  "2は3以下なので8÷2＝4時間。4は3を超えるため、このモデルで供給は成立しない。"
+ ],
+ [
+  "巻数を変えたら電流は？",
+  "理想変圧器で一次100 V、巻数比10対1。二次側に5 Ω の抵抗。二次電流は？",
+  "2 A",
+  "20 A",
+  "一次電圧を直接負荷に使っている。",
+  "一次電圧と抵抗を保ち、巻数比を5対1にした。一次電流は？",
+  "0.8 A",
+  "0.4 A",
+  "二次電圧と二次電流が両方2倍になる。",
+  "二次電圧、負荷電力、一次電流の順に進む。",
+  "二次電圧＝一次電圧÷巻数比、抵抗負荷で P＝V²÷R",
+  "最初は10÷5＝2 A。変更後は二次20 V、負荷80 W。損失なしなので一次は80÷100＝0.8 A。"
+ ],
+ [
+  "極数を変えたとき",
+  "50 Hz、4極、滑り4％。軸の毎分回転数は？",
+  "1440",
+  "1500",
+  "1500は磁界の同期速度。",
+  "50 Hz、6極、同じ滑りなら？",
+  "960",
+  "2160",
+  "極数は分母なので増えると遅くなる。",
+  "滑りは速度差そのものではなく割合。",
+  "軸速度＝120×周波数÷極数×(1−滑り)",
+  "同期速度は1500と1000。それぞれ0.96倍すると1440と960。速度差も60と40に変わる。"
+ ],
+ [
+  "直列の二段変換",
+  "効率90％の電源の先に効率80％の機器。入力100 W のとき最後の出力は？",
+  "72 W",
+  "70 W",
+  "二段目の損失を最初の100 W 基準で引いている。",
+  "同じ装置から144 W を取り出したい。必要な入力は？",
+  "200 W",
+  "約104 W",
+  "必要入力を求めるときは効率で割る。",
+  "電力が流れる向きをたどる。",
+  "総合効率＝0.9×0.8",
+  "100→90→72。逆向きなら144÷0.8＝180、180÷0.9＝200。"
+ ],
+ [
+  "変換器の向きを読む",
+  "交流入力の充電器で、交流を直流にする段は？",
+  "整流段",
+  "インバータ段",
+  "インバータは直流から交流へ変換する。",
+  "停電時に電池の直流を交流負荷に届ける変換段は？",
+  "インバータ段",
+  "変圧器単体",
+  "直流を一定のまま加えても周期的な交流にはならない。",
+  "装置全体でなく矢印の両端に注目。",
+  "交流→直流と直流→交流を書き分ける。",
+  "充電時と放電時で必要な変換が異なる。同じ装置内に両方の機能があっても矛盾しない。"
+ ],
+ [
+  "符号が変わる制御",
+  "目標22度、室温25度。加熱器の補正を毎度2 W、目標から測定を引くとき、補正は？",
+  "−6 W",
+  "＋6 W",
+  "暑いのに加熱を強める方向になっている。",
+  "冷却器の出力増加で温度が下がる。補正の大きさは同じなら冷却出力の補正は？",
+  "＋6 W",
+  "−6 W",
+  "冷却を弱めるとずれが広がる。",
+  "出力を増やすと温度がどう動くか。",
+  "補正の大きさは温度差の絶対値×2。",
+  "加熱は減らし、冷却は増やす。どちらも温度を下げる向き。補正量が負でも機器の消費電力が負とは限らない。"
+ ],
+ [
+  "条文のどこを読むか",
+  "一般的な高圧受電の自家用設備で、保安規程の届出に関係する電気事業法の条文は？",
+  "42条",
+  "43条",
+  "43条の主題は主任技術者。",
+  "主任技術者の保安監督の職務を確認するなら？",
+  "43条",
+  "42条",
+  "保安規程の条文と人の職務を分ける。",
+  "文書の話か、人の話か。",
+  "42条の見出しは保安規程。隣の43条は主任技術者。",
+  "規程の届出と監督者の職務は別々に読む。個別の選任要件や特例の判断には最新条文も必要。"
+ ],
+ [
+  "免状と役割",
+  "電験三種だけを取得した。これだけで電工二種の免状も取得済みといえる？",
+  "いえない",
+  "いえる",
+  "試験名の数字で上下関係を決められない。",
+  "電工二種の免状だけで、電験三種の免状も保有したといえる？",
+  "いえない",
+  "いえる",
+  "工事資格と主任技術者免状は別の制度。",
+  "資格の正式名称を読む。",
+  "工事と保安監督のどちらに対応する名称か。",
+  "免状同士の自動的な相互付与はない。ここでの問いは免状の保有に限定し、個別設備での許可や選任可否とは区別する。"
+ ],
+ [
+  "ピークをずらす",
+  "一日の電力量960 kWh、最大80 kW。日負荷率は？",
+  "50％",
+  "12％",
+  "960÷80で得た12の単位は時間。",
+  "同じ電力量を維持して最大を50 kW に抑えた。日負荷率は？",
+  "80％",
+  "31.25％",
+  "最大が下がると、平均が同じなら比率は上がる。",
+  "一日の平均電力は変わらない。",
+  "平均＝電力量÷24。日負荷率＝平均÷最大。",
+  "平均は40 kW。40÷80＝0.5、40÷50＝0.8。負荷率が改善しても総電力量は同じ。"
+ ],
+ [
+  "同時ピークを見抜く",
+  "昼と夜だけを考える。昼はAが60、Bが20、夜はAが10、Bが50 kW。合成最大は？",
+  "80 kW",
+  "110 kW",
+  "別時刻の最大同士を足している。",
+  "同じデータから不等率を求めると？",
+  "1.375",
+  "約0.727",
+  "分子と分母が逆。",
+  "時刻ごとの和と、機器ごとの最大を区別。",
+  "不等率＝個別最大の和÷合成最大",
+  "昼80、夜60なので合成最大80。個別最大の和は60＋50＝110。110÷80＝1.375。"
+ ],
+ [
+  "比率だけで判断しない",
+  "昨日はITが100、付帯が50 kWh。今日はITが200、付帯が60 kWh。改善したのは？",
+  "PUE",
+  "施設全体の消費量",
+  "施設全体は150から260 kWh に増えた。",
+  "今日と同じIT量でPUEを1.2にするなら、付帯分は？",
+  "40 kWh",
+  "240 kWh",
+  "240はIT分も含む全体。",
+  "分子に含まれる範囲を確認。",
+  "PUE＝1＋付帯分÷IT分",
+  "昨日1.5、今日1.3。目標時の付帯分は200×0.2＝40。今日からさらに20 kWh 減らす必要がある。"
+ ],
+ [
+  "途中で負荷を減らす",
+  "使用可能量12 kWh は変換前の値。効率90％、負荷18 kW。最初の12分で出力側の残りは？",
+  "7.2 kWh",
+  "8.4 kWh",
+  "変換損失を見落としている。",
+  "その後負荷を9 kW に半減。最初からの合計時間は？",
+  "60分",
+  "48分",
+  "48分は負荷を下げた後の時間だけ。",
+  "変換後の残量を各区間で引き継ぐ。",
+  "残量＝12×0.9−18×12÷60。残り時間に最初の12分を加える。",
+  "10.8−3.6＝7.2 kWh。7.2÷9＝0.8時間＝48分。合計60分。最大出力は十分とした演習で、実機の保証時間ではない。"
+ ]
+]
+const pairKey='denki-pairs-1'
+let records={}
+try{records=JSON.parse(localStorage.getItem(pairKey)||'{}')||{}}catch{warning()}
+function pairMenu(){
+ const failed=ids.filter(i=>records[i] && records[i].n<2)
+ show('<article><small>応用演習　/　66問</small><h2>条件を変えて解き比べる</h2><p>同じ場面で2問続けて考えます。迷ったら着眼点、次に式の順でヒントを開いてください。結果は基本問題と別に保存します。</p><b>直近で両方正解　'+ids.filter(i=>records[i]?.n===2).length+' / 33</b>'+(failed.length?'<p><button class="go" onclick="pair('+failed[0]+')">間違えた組に再挑戦</button></p>':'')+'</article>'+groups.map(g=>'<article><h2>'+g+'</h2>'+ids.filter(i=>D[i].g===g).map(i=>'<button class="line" onclick="pair('+i+')"><span>'+(i+1)+'　'+pairs[i][0]+'</span><small>'+(!records[i]?'未着手':records[i].n+'/2'+(records[i].hint?' 補助あり':''))+'</small></button>').join('')+'</article>').join(''))
+}
+function pair(i){
+ const c=pairs[i]
+ show('<article><small>解き比べ　'+(i+1)+' / 33　·　'+D[i].t+'</small><h2>'+c[0]+'</h2><div id="tasks"></div><div id="hints"><button id="hint">ヒント 1　着眼点</button></div><div id="feedback" aria-live="polite"></div><button onclick="pairMenu()">解き比べ一覧</button></article>')
+ let hint=0
+ $('hint').onclick=()=>{
+   $('hint').insertAdjacentHTML('beforebegin','<aside>'+c[9+hint]+'</aside>')
+   if(++hint===2)$('hint').remove()
+   else $('hint').textContent='ヒント 2　考え方・式'
+ }
+ const selected=[]
+ for(const j of [1,5]){
+   const box=document.createElement('section')
+   box.innerHTML='<h3>'+(j===1?'A':'B')+'　'+c[j]+'</h3>'
+   for(const k of shuffle([1,2])){
+     const b=document.createElement('button')
+     b.textContent=c[j+k]
+     b.setAttribute('aria-pressed','false')
+     b.onclick=()=>{
+       for(const el of box.querySelectorAll('button'))el.setAttribute('aria-pressed','false')
+       b.setAttribute('aria-pressed','true')
+       selected[j]=k
+       $('grade').disabled=!(selected[1]&&selected[5])
+     }
+     box.append(b)
+   }
+   $('tasks').append(box)
+ }
+ $('tasks').insertAdjacentHTML('beforeend','<p><button class="go" id="grade" disabled>2問を採点</button></p>')
+ $('grade').onclick=()=>{
+   const n=Number(selected[1]===1)+Number(selected[5]===1)
+   records[i]={n,hint}
+   try{localStorage.setItem(pairKey,JSON.stringify(records))}catch{warning()}
+   $('tasks').querySelectorAll('button').forEach(b=>b.disabled=true)
+   $('hints').remove()
+   $('feedback').innerHTML='<div class="box"><h3>'+n+' / 2 正解</h3>'+[1,5].map(j=>'<p><b>'+(j===1?'A':'B')+'　'+(selected[j]===1?'正解':'見直し')+'　'+c[j+1]+'</b>'+(selected[j]===2?'<br>'+c[j+3]:'')+'</p>').join('')+'<hr>'+c[11]+'</div><p>どの条件が変わったか、自分の言葉で説明してみましょう。</p><button onclick="learn('+i+')">基本に戻る</button><button onclick="pair('+i+')">再挑戦</button>'+(i<32?'<button class="go" onclick="pair('+(i+1)+')">次の組へ →</button>':'')
+   $('feedback').scrollIntoView({block:'nearest'})
+ }
+}
 function learn(i){start([i],0)}
 function mix(){let a=groups.map(g=>shuffle(ids.filter(i=>D[i].g==g))[0]);start(shuffle(a.concat(shuffle(ids.filter(i=>!a.includes(i))).slice(0,3))),1)}
 function start(a,m){queue=a;mode=m;score=done=0;miss=[];ask()}
 function ask(){
 locked=false
 let i=queue[0],d=D[i],q=d.qs[(S[i]?.tries||0)%d.qs.length]
-show('<article><small>'+d.g+'　/　'+(mode?(mode===1?'混合':'復習')+'　'+(done+1)+' / '+(done+queue.length):'LESSON '+(i+1))+'</small>'+(!mode?'<h2>'+d.t+'</h2>'+story(i)+'<b>基本の考え方</b><p>'+d.b+'</p><div class="box"><b>解き方</b><p>'+d.e+'</p></div>':'')+'<h3>'+q[0]+'</h3><p>まず式や理由を自分の言葉で考えてください。</p><form id="f">'+(q[2].length?shuffle(q[2]).map(a=>'<button type="submit" value="'+a+'">'+a+'</button>').join(''):'<input aria-label="数値の答え" type="text" id="num" placeholder="単位を除いた数値" required><button class="go">採点</button>')+'<p id="err" role="alert"></p></form><button id="skip">わからない</button><div aria-live="polite" id="result"></div></article>')
+show('<article><small>'+d.g+'　/　'+(mode?(mode===1?'混合':'復習')+'　'+(done+1)+' / '+(done+queue.length):'LESSON '+(i+1))+'</small>'+(!mode?'<h2>'+d.t+'</h2><p>'+d.b+'</p><aside><b>例え話・具体例</b><p>'+d.a+'</p></aside><details><summary>別の例で考える・発展問答</summary>'+story(i)+'</details><div class="box"><b>解き方</b><p>'+d.e+'</p></div>':'')+'<h3>'+q[0]+'</h3><p>まず式や理由を自分の言葉で考えてください。</p><form id="f">'+(q[2].length?shuffle(q[2]).map(a=>'<button type="submit" value="'+a+'">'+a+'</button>').join(''):'<input aria-label="数値の答え" type="text" id="num" placeholder="単位を除いた数値" required><button class="go">採点</button>')+'<p id="err" role="alert"></p></form><button id="skip">わからない</button><div aria-live="polite" id="result"></div></article>')
 $('skip').onclick=()=>mark(null)
 $('f').onsubmit=e=>{e.preventDefault();let a=q[2].length?e.submitter.value:$('num').value.normalize('NFKC').replace('−','-').trim();if(!q[2].length){if(!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(a)){$('err').textContent='数値で入力してください。小数点は「.」です。';return}a=Number(a)}mark(a)}
 function mark(a){
@@ -1029,7 +1540,8 @@ else if(advance){r.at=Date.now()+[1,3,7,14,30][Math.min(4,r.level)]*86400000;r.l
 S[i]=r;try{localStorage.setItem(key,JSON.stringify(S))}catch{warning()}
 done++;score+=Number(ok);queue.shift()
 $('err').textContent='';document.querySelectorAll('form button,form input,#skip').forEach(b=>b.disabled=true)
-$('result').innerHTML='<div class="'+(ok?'box':'')+'"><h3>'+(ok?'正解':'もう一度考えよう')+'　答え '+q[1]+'</h3><p>'+d.h+'</p>'+(mode?'<p>'+d.b+'</p><p>例　'+d.e+'</p>'+story(i):'')+'<b>次の復習　'+new Date(r.at).toLocaleString('ja-JP')+'</b></div><p>確認　条件のどこを見てこの解き方を選びましたか？</p>'+(mode?'<button class="go" onclick="queue.length?ask():finish()">'+(queue.length?'次の問題':'結果を見る')+'</button>':(i+1<D.length?'<button class="go" onclick="learn('+(i+1)+')">次の単元 →</button>':'')+'<button onclick="learn('+i+')">もう一問</button>')+'<button onclick="home()">目次</button>'
+$('result').innerHTML='<div class="'+(ok?'box':'')+'"><h3>'+(ok?'正解':'もう一度考えよう')+'　答え '+q[1]+'</h3><p>'+d.h+'</p>'+(mode?'<p>'+d.b+'</p><p>例え話・具体例　'+d.a+'</p><p>例　'+d.e+'</p><details><summary>発展問答を読む</summary>'+story(i)+'</details>':'')+'<b>次の復習　'+new Date(r.at).toLocaleString('ja-JP')+'</b></div><p>確認　条件のどこを見てこの解き方を選びましたか？</p>'+(mode?'<button class="go" onclick="queue.length?ask():finish()">'+(queue.length?'次の問題':'結果を見る')+'</button>':(i+1<D.length?'<button class="go" onclick="learn('+(i+1)+')">次の単元 →</button>':'')+'<button onclick="learn('+i+')">もう一問</button>')+'<button onclick="home()">目次</button>'
+if(!mode)$('result').insertAdjacentHTML('beforeend','<button onclick="pair('+i+')">この章の解き比べへ</button>')
 $('result').scrollIntoView({block:'nearest'})
 }}
 function finish(){show('<article><small>RESULT</small><h1>'+score+' / '+done+' 正解</h1>'+(miss.length?'解き方を見直す'+miss.map(row).join(''):'全問正解。次回の復習で定着を確認しましょう。')+'<button onclick="home()">目次へ</button></article>')}
